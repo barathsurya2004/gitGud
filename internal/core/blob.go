@@ -18,10 +18,12 @@ func HashAndStoreFile(GitDir, filePath string) (string, error) {
 		return "", fmt.Errorf("failed to open source: %w", err)
 	}
 	defer file.Close()
-
 	info, err := file.Stat()
 	if err != nil {
 		return "", fmt.Errorf("failed to stat file: %w", err)
+	}
+	if info.IsDir() {
+		return "", fmt.Errorf("added file is a directory :%v", err)
 	}
 
 	tmp, err := os.CreateTemp(filepath.Join(repoRoot, "objects"), "temp_")
