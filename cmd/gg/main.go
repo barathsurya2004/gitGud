@@ -1,6 +1,7 @@
 package main
 
 import (
+	"errors"
 	"fmt"
 	"os"
 
@@ -10,6 +11,20 @@ import (
 
 func main() {
 	cmd := os.Args
+
+	err := Run(cmd)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+}
+
+func Run(cmd []string) error {
+	if len(cmd) < 2 {
+		err := errors.New("usage : gg <command> [<args>]")
+		return err
+	}
+
 	// 0th element is the program name that is called and then the rest are the args
 	method := cmd[1]
 
@@ -17,29 +32,50 @@ func main() {
 
 	switch method {
 	case "init":
-		HandleInit(repoRoot)
+		err := HandleInit(repoRoot)
+		if err != nil {
+			return err
+		}
 	case "add":
-		HandleAdd(repoRoot, cmd[2:])
+		err := HandleAdd(repoRoot, cmd[2:])
+		if err != nil {
+			return err
+		}
 	default:
-		fmt.Printf("Unknown command %s\n", method)
-		os.Exit(1)
+		err := fmt.Errorf("unknown Command : %s", method)
+		return err
 	}
+	return nil
 }
 
-func HandleInit(repoRoot string) {
+func HandleInit(repoRoot string) error {
 	repo := repo.NewRepo(repoRoot)
 	err := repo.Init()
 	if err != nil {
-		fmt.Printf("could not run init command : %v\n", err)
+		return fmt.Errorf("could not run init command : %v", err)
 	}
+	return nil
 }
 
-func HandleAdd(repoRoot string, args []string) {
+func HandleAdd(repoRoot string, args []string) error {
+	if len(args) == 0 {
+		return fmt.Errorf("nothing as been added TT")
+	}
+
 	for _, file := range args {
-		_, err := core.HashAndStoreFile(repoRoot, file)
+
+		_, err := os.Stat(file)
 		if err != nil {
-			fmt.Fprintf(os.Stderr, "error Occured %s\n", err)
+			fmt.Printf("File does not exists TT: %s \n", file)
+			continue
+
+		}
+
+		_, err = core.HashAndStoreFile(repoRoot, file)
+		if err != nil {
+			return fmt.Errorf("error occured in program : %v", err)
 		}
 
 	}
+	return nil
 }

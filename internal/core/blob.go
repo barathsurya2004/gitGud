@@ -44,8 +44,8 @@ func HashAndStoreFile(GitDir, filePath string) (string, error) {
 		return "", fmt.Errorf("failed to copy data: %w", err)
 	}
 
-	defer zWriter.Close()
-	defer tmp.Close()
+	zWriter.Close()
+	tmp.Close()
 
 	hash := hex.EncodeToString(hWriter.Sum(nil))
 

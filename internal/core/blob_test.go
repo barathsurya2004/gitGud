@@ -12,9 +12,9 @@ import (
 func TestHashAndStoreIntegrationTest(t *testing.T) {
 	tmpDir := t.TempDir()
 
-	repoRoot := filepath.Join(tmpDir, ".gg")
+	repoRoot := tmpDir
 
-	objDir := filepath.Join(repoRoot, "objects")
+	objDir := filepath.Join(repoRoot, ".gg", "objects")
 
 	os.MkdirAll(objDir, 0o777)
 
@@ -45,13 +45,14 @@ func TestHashAndStoreIntegrationTest(t *testing.T) {
 
 	zr, err := zlib.NewReader(f)
 	if err != nil {
-		t.Fatalf("could not read the file stored :%v", err)
+		t.Fatalf("could not read1 the file stored :%v", err)
 	}
 
 	defer zr.Close()
 
 	decompressed, err := io.ReadAll(zr)
 	if err != nil {
+		fmt.Println(string(decompressed))
 		t.Fatalf("could not read the file stored :%v", err)
 	}
 
