@@ -44,6 +44,11 @@ func Run(cmd []string) error {
 		if err != nil {
 			return err
 		}
+	case "rm":
+		err := HandleRemove(repoRoot, cmd[2:])
+		if err != nil {
+			return err
+		}
 	default:
 		err := fmt.Errorf("unknown Command : %s", method)
 		return err

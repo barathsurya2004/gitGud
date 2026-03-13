@@ -59,3 +59,33 @@ func HandleAdd(repoRoot string, args []string) error {
 	}
 	return nil
 }
+
+func HandleRemove(repoRoot string, files []string) error {
+	absRoot, _ := filepath.Abs(repoRoot)
+	if len(files) == 0 {
+		return fmt.Errorf("nothing to remove in gg TT")
+	}
+
+	index, err := core.LoadIndex(repoRoot)
+	if err != nil {
+		return err
+	}
+	for _, filePath := range files {
+		absFile, err := filepath.Abs(filePath)
+		if err != nil {
+			fmt.Printf("No files with name : %s", filePath)
+		}
+
+		fileRel, _ := filepath.Rel(absRoot, absFile)
+		if _, ok := index[fileRel]; !ok {
+			fmt.Printf("fatal: path %s did not match any file\n", filePath)
+			continue
+		}
+
+		delete(index, fileRel)
+	}
+
+	err = core.SaveIndex(repoRoot, index)
+
+	return err
+}
