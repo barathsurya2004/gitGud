@@ -46,3 +46,24 @@ func (repo *Repository) Init() error {
 
 	return nil
 }
+
+func FindRootRepo() (string, error) {
+	currentDir, err := os.Getwd()
+	if err != nil {
+		return "", fmt.Errorf("error getting Directory")
+	}
+	for {
+		if _, err := os.Stat(filepath.Join(currentDir, ".gg")); err == nil {
+			return currentDir, nil
+		}
+
+		parent := filepath.Dir(currentDir)
+		if parent == currentDir {
+			break
+		}
+		currentDir = parent
+
+	}
+
+	return "", fmt.Errorf("fatal: not a gitgud repository (or any of the parent directories): .gg")
+}

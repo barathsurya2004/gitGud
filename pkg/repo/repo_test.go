@@ -74,3 +74,42 @@ func TestInit(t *testing.T) {
 		}
 	})
 }
+
+func TestFindRootRepo(t *testing.T) {
+	// 1. Setup a fake project structure
+	tmpDir := t.TempDir()
+	repoRoot := filepath.Join(tmpDir, "my-project")
+	deepDir := filepath.Join(repoRoot, "src", "components", "ui")
+
+	// Create the deep directory structure
+	err := os.MkdirAll(deepDir, 0o755)
+	if err != nil {
+		t.Fatalf("failed to create deep directory: %v", err)
+	}
+
+	// 2. Initialize the .gg folder at the root level
+	err = os.Mkdir(filepath.Join(repoRoot, ".gg"), 0o755)
+	if err != nil {
+		t.Fatalf("failed to create .gg folder: %v", err)
+	}
+
+	// 3. Save current WD and move into the deep directory
+	oldWd, _ := os.Getwd()
+	t.Cleanup(func() { os.Chdir(oldWd) })
+	os.Chdir(deepDir)
+
+	// 4. Act
+	foundRoot, err := FindRootRepo()
+	// 5. Assert
+	if err != nil {
+		t.Fatalf("FindRootRepo returned error: %v", err)
+	}
+
+	// Resolve both to absolute paths to be sure they match exactly
+	absExpected, _ := filepath.Abs(repoRoot)
+	absFound, _ := filepath.Abs(foundRoot)
+
+	if absFound != absExpected {
+		t.Errorf("FindRootRepo() = %v, want %v", absFound, absExpected)
+	}
+}
