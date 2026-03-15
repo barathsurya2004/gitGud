@@ -16,6 +16,8 @@ func CreateCommit(repoRoot, treeHash, parentHash, message string) (string, error
 
 	var buff bytes.Buffer
 
+	fmt.Println(parentHash)
+
 	fmt.Fprintf(&buff, "tree %s\n", treeHash)
 	if parentHash != "" {
 		fmt.Fprintf(&buff, "parent %s\n", parentHash)
@@ -41,7 +43,7 @@ func GetCurrentCommit(repoRoot string) (string, string, error) {
 	content := string(file)
 
 	if parts := strings.Split(content, ":"); parts[0] == "ref" {
-		refFile, err := os.ReadFile(filepath.Join(repoRoot, ".gg", parts[1]))
+		refFile, err := os.ReadFile(filepath.Join(repoRoot, ".gg", strings.TrimSpace(parts[1])))
 		commitHash = strings.TrimSpace(string(refFile))
 		splitParts := strings.Split(parts[1], "/")
 		ref = splitParts[len(splitParts)-1]
