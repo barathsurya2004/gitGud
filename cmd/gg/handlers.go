@@ -97,7 +97,7 @@ func HandleCommit(repoRoot, message string) error {
 	}
 
 	if len(index) == 0 {
-		return fmt.Errorf("There is nothing to commit (stage files/folders to commit)")
+		return fmt.Errorf("there is nothing to commit (stage files/folders to commit)")
 	}
 
 	root := core.WriteTree(repoRoot, index)
@@ -109,6 +109,9 @@ func HandleCommit(repoRoot, message string) error {
 
 	fmt.Printf("Created tree with Hash :%s\n", rootHashed)
 
-	// todo : create a commit object that points to the rootTreehash
-	return nil
+	commitHash, err := core.CreateCommit(repoRoot, rootHashed, message)
+
+	fmt.Printf("Created commit with hash :%s\n", commitHash)
+
+	return err
 }
