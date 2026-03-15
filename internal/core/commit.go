@@ -45,7 +45,7 @@ func GetCurrentCommit(repoRoot string) (string, string, error) {
 	if parts := strings.Split(content, ":"); parts[0] == "ref" {
 		refFile, err := os.ReadFile(filepath.Join(repoRoot, ".gg", strings.TrimSpace(parts[1])))
 		commitHash = strings.TrimSpace(string(refFile))
-		splitParts := strings.Split(parts[1], "/")
+		splitParts := strings.Split(strings.TrimSpace(parts[1]), "/")
 		ref = splitParts[len(splitParts)-1]
 		if err != nil {
 			return "", splitParts[2], nil
@@ -71,6 +71,8 @@ func SetCurrentCommit(repoRoot, commitHash, ref string) error {
 			return fmt.Errorf("error writing detached head :%v", err)
 		}
 	} else {
+		dir := filepath.Join(repoRoot, ".gg", "refs", "heads")
+		os.MkdirAll(dir, 0o755)
 		refFile, err := os.Create(filepath.Join(repoRoot, ".gg", "refs", "heads", ref))
 		if err != nil {
 			return fmt.Errorf("error writing the ref objects: %v", err)
@@ -80,7 +82,7 @@ func SetCurrentCommit(repoRoot, commitHash, ref string) error {
 		if err != nil {
 			return fmt.Errorf("error writing ref file:%v", err)
 		}
-		_, err = file.WriteString(filepath.Join("ref: refs/heads", ref))
+		_, err = file.WriteString("ref: refs/heads" + "/" + ref)
 		if err != nil {
 			return fmt.Errorf("error writing ref HEAD file:%v", err)
 		}

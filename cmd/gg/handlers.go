@@ -125,6 +125,7 @@ func HandleCommit(repoRoot, message string) error {
 	}
 
 	fmt.Printf("Created commit with hash :%s\n", commitHash)
+	err = core.SaveIndex(repoRoot, make(map[string]string))
 
-	return nil
+	return err
 }
