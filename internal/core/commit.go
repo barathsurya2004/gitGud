@@ -24,7 +24,7 @@ func CreateCommit(repoRoot, treeHash, parentHash, message string) (string, error
 	}
 	fmt.Fprintf(&buff, "author %s %d\n", author, time)
 	fmt.Fprintf(&buff, "commiter %s %d\n\n", commiter, time)
-	fmt.Fprintf(&buff, "%s\n", message)
+	fmt.Fprintf(&buff, "message %s\n", message)
 
 	return StoreRawObject(repoRoot, buff.Bytes(), "commit")
 }

@@ -64,6 +64,11 @@ func Run(cmd []string) error {
 			return err
 		}
 		fmt.Println(content)
+	case "log":
+		err := HandleLog(repoRoot, "")
+		if err != nil {
+			return err
+		}
 	default:
 		err := fmt.Errorf("unknown Command : %s", method)
 		return err
@@ -71,4 +76,4 @@ func Run(cmd []string) error {
 	return nil
 }
 
-// new comment for testing
+// commenting for second commit

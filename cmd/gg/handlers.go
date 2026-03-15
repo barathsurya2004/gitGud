@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 
 	"barathsurya2004/gitgud/internal/core"
 	"barathsurya2004/gitgud/pkg/repo"
@@ -128,4 +129,46 @@ func HandleCommit(repoRoot, message string) error {
 	err = core.SaveIndex(repoRoot, make(map[string]string))
 
 	return err
+}
+
+func HandleLog(repoRoot, current string) error {
+	if current == "" {
+		cur, _, err := core.GetCurrentCommit(repoRoot)
+		if err != nil || cur == "" {
+			return fmt.Errorf("didnt find currnet commit :%v", err)
+		}
+		current = cur
+	}
+	parent := ""
+	msg := ""
+	foundAuthor := ""
+
+	for current != "" {
+		content, err := core.CatFile(repoRoot, current)
+		if err != nil {
+			return nil
+		}
+
+		linesList := strings.Split(content, "\n")
+
+		for _, line := range linesList {
+			if strings.HasPrefix(line, "parent") {
+				parent = strings.TrimPrefix(line, "parent ")
+			}
+			if strings.HasPrefix(line, "message") {
+				msg = strings.TrimPrefix(line, "message ")
+			}
+			if strings.HasPrefix(line, "author") {
+				foundAuthor = strings.TrimPrefix(line, "author ")
+			}
+		}
+
+		fmt.Println("commit :", current, "\nparent: ", parent, "\nmessage : ", msg, "\nauthor: ", foundAuthor)
+		fmt.Println("")
+
+		current = parent
+		parent = ""
+
+	}
+	return nil
 }
