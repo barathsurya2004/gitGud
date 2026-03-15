@@ -109,9 +109,22 @@ func HandleCommit(repoRoot, message string) error {
 
 	fmt.Printf("Created tree with Hash :%s\n", rootHashed)
 
-	commitHash, err := core.CreateCommit(repoRoot, rootHashed, message)
+	parentHash, ref, err := core.GetCurrentCommit(repoRoot)
+	if err != nil {
+		return err
+	}
+
+	commitHash, err := core.CreateCommit(repoRoot, rootHashed, parentHash, message)
+	if err != nil {
+		return err
+	}
+
+	err = core.SetCurrentCommit(repoRoot, commitHash, ref)
+	if err != nil {
+		return err
+	}
 
 	fmt.Printf("Created commit with hash :%s\n", commitHash)
 
-	return err
+	return nil
 }

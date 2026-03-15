@@ -39,7 +39,7 @@ func (repo *Repository) Init() error {
 	}
 
 	headPath := filepath.Join(repo.GitDir, "HEAD")
-	err = os.WriteFile(headPath, []byte("ref: refs/heads/main\n"), 0o644)
+	err = os.WriteFile(headPath, []byte("ref: refs/heads/main"), 0o644)
 	if err != nil {
 		return fmt.Errorf("Failed to create HEAD: %w", err)
 	}
