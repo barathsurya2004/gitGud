@@ -49,6 +49,11 @@ func Run(cmd []string) error {
 		if err != nil {
 			return err
 		}
+	case "commit":
+		err := HandleCommit(repoRoot, cmd[2])
+		if err != nil {
+			return err
+		}
 	default:
 		err := fmt.Errorf("unknown Command : %s", method)
 		return err

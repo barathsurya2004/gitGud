@@ -89,3 +89,26 @@ func HandleRemove(repoRoot string, files []string) error {
 
 	return err
 }
+
+func HandleCommit(repoRoot, message string) error {
+	index, err := core.LoadIndex(repoRoot)
+	if err != nil {
+		return err
+	}
+
+	if len(index) == 0 {
+		return fmt.Errorf("There is nothing to commit (stage files/folders to commit)")
+	}
+
+	root := core.WriteTree(repoRoot, index)
+
+	rootHashed, err := root.HashTreeAndStore(repoRoot)
+	if err != nil {
+		return err
+	}
+
+	fmt.Printf("Created tree with Hash :%s\n", rootHashed)
+
+	// todo : create a commit object that points to the rootTreehash
+	return nil
+}

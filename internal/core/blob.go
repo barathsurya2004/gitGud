@@ -1,24 +1,12 @@
 package core
 
 import (
-	"compress/zlib"
-	"crypto/sha1"
-	"encoding/hex"
 	"fmt"
-	"io"
 	"os"
-	"path/filepath"
 )
 
-func HashAndStoreFile(GitDir, filePath string) (string, error) {
-	repoRoot := filepath.Join(GitDir, ".gg")
-
-	file, err := os.Open(filePath)
-	if err != nil {
-		return "", fmt.Errorf("failed to open source: %w", err)
-	}
-	defer file.Close()
-	info, err := file.Stat()
+func HashAndStoreFile(repoRoot, filePath string) (string, error) {
+	info, err := os.Stat(filePath)
 	if err != nil {
 		return "", fmt.Errorf("failed to stat file: %w", err)
 	}
@@ -26,46 +14,14 @@ func HashAndStoreFile(GitDir, filePath string) (string, error) {
 		return "", fmt.Errorf("added file is a directory :%v", err)
 	}
 
-	tmp, err := os.CreateTemp(filepath.Join(repoRoot, "objects"), "temp_")
+	file, err := os.ReadFile(filePath)
 	if err != nil {
-		fmt.Println(err)
-		return "", fmt.Errorf("failed to create temp file: %w", err)
-	}
-	defer os.Remove(tmp.Name())
-
-	hWriter := sha1.New()
-	zWriter := zlib.NewWriter(tmp)
-	mw := io.MultiWriter(zWriter, hWriter)
-
-	header := fmt.Sprintf("blob %d\x00", info.Size())
-	if _, err := mw.Write([]byte(header)); err != nil {
-		return "", fmt.Errorf("failed to write header: %w", err)
+		return "", fmt.Errorf("failed to read file: %w", err)
 	}
 
-	if _, err := io.Copy(mw, file); err != nil {
-		return "", fmt.Errorf("failed to copy data: %w", err)
-	}
+	finalhash, err := StoreRawObject(repoRoot, file, "blob")
 
-	zWriter.Close()
-	tmp.Close()
-
-	hash := hex.EncodeToString(hWriter.Sum(nil))
-
-	prefix := hash[:2]
-	remainder := hash[2:]
-	objDir := filepath.Join(repoRoot, "objects", prefix)
-
-	if err := os.MkdirAll(objDir, 0o755); err != nil {
-		return "", fmt.Errorf("failed to create object dir: %w", err)
-	}
-
-	finalPath := filepath.Join(objDir, remainder)
-
-	if err := os.Rename(tmp.Name(), finalPath); err != nil {
-		return "", fmt.Errorf("failed to rename object: %w", err)
-	}
-
-	return hash, nil
+	return finalhash, err
 }
 
 // --------------
