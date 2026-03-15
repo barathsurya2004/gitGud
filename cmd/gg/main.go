@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 
+	"barathsurya2004/gitgud/internal/core"
 	"barathsurya2004/gitgud/pkg/repo"
 )
 
@@ -54,6 +55,15 @@ func Run(cmd []string) error {
 		if err != nil {
 			return err
 		}
+	case "cat-file":
+		if len(os.Args) < 3 {
+			return fmt.Errorf("provide a hash")
+		}
+		content, err := core.CatFile(repoRoot, os.Args[2])
+		if err != nil {
+			return err
+		}
+		fmt.Println(content)
 	default:
 		err := fmt.Errorf("unknown Command : %s", method)
 		return err

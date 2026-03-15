@@ -1,10 +1,12 @@
 package core
 
 import (
+	"bytes"
 	"compress/zlib"
 	"crypto/sha1"
 	"encoding/hex"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 )
@@ -50,4 +52,31 @@ func StoreRawObject(repoRoot string, data []byte, objType string) (string, error
 		return "", fmt.Errorf("failed to rename object: %w", err)
 	}
 	return finalHash, nil
+}
+
+func CatFile(repoRoot string, hash string) (string, error) {
+	prefix := hash[:2]
+	remainder := hash[2:]
+	path := filepath.Join(repoRoot, ".gg", "objects", prefix, remainder)
+
+	file, err := os.Open(path)
+	if err != nil {
+		return "", fmt.Errorf("object not found: %w", err)
+	}
+	defer file.Close()
+
+	// 1. Wrap the file reader in a zlib reader
+	zr, err := zlib.NewReader(file)
+	if err != nil {
+		return "", fmt.Errorf("failed to decompress: %w", err)
+	}
+	defer zr.Close()
+
+	// 2. Read everything into a buffer
+	var buf bytes.Buffer
+	if _, err := io.Copy(&buf, zr); err != nil {
+		return "", err
+	}
+
+	return buf.String(), nil
 }
