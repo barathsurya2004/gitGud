@@ -24,33 +24,19 @@ func HashAndStoreFile(repoRoot, filePath string) (string, error) {
 	return finalhash, err
 }
 
-// --------------
-//
-// func HashFile(path string) (string, error) {
-// 	file, err := os.Open(path)
-// 	if err != nil {
-// 		return "", fmt.Errorf("error opening the file : %w", err)
-// 	}
-// 	defer file.Close()
-//
-// 	fileInfo, err := file.Stat()
-// 	if err != nil {
-// 		return "", err
-// 	}
-//
-// 	hasher := sha1.New()
-//
-// 	Header := fmt.Sprintf("blob %d\x00", fileInfo.Size())
-//
-// 	hasher.Write([]byte(Header))
-//
-// 	var buf bytes.Buffer
-// 	zWriter := zlib.NewWriter(&buf)
-//
-// 	io.MultiWriter(zWriter, hasher)
-// 	checkSum := hasher.Sum(nil)
-//
-// 	finalHash := hex.EncodeToString(checkSum)
-//
-// 	return finalHash, nil
-// }
+func ExpandFile(repoRoot, filePath, fileHash string) error {
+	_, _, data, err := ParseObject(repoRoot, fileHash)
+	if err != nil {
+		return err
+	}
+	file, err := os.Create(filePath)
+	if err != nil {
+		return fmt.Errorf("error expanding file :%v", err)
+	}
+	defer file.Close()
+	_, err = file.WriteString(data)
+	if err != nil {
+		return fmt.Errorf("error writing it into file :%v", err)
+	}
+	return nil
+}

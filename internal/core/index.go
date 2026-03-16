@@ -2,7 +2,11 @@ package core
 
 import (
 	"bufio"
+	"crypto/sha1"
+	"encoding/hex"
 	"fmt"
+	"io"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"strings"
@@ -58,22 +62,40 @@ func SaveIndex(repoRoot string, index map[string]string) error {
 	return writer.Flush()
 }
 
-func ExpandFile(repoRoot, filePath, fileHash string) error {
-	_, _, data, err := ParseObject(repoRoot, fileHash)
-	if err != nil {
-		return err
-	}
+func DirMap(repoRoot string) (map[string]string, error) {
+	diskState := make(map[string]string)
 
-	file, err := os.Create(filePath)
-	if err != nil {
-		return fmt.Errorf("error expanding file :%v", err)
-	}
-	defer file.Close()
+	err := filepath.WalkDir(repoRoot, func(path string, d fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		temp, err := filepath.Rel(repoRoot, path)
+		if err != nil {
+			return err
+		}
+		relPath := filepath.ToSlash(temp)
+		if !d.IsDir() {
+			fileInfo, err := os.Open(path)
+			if err != nil {
+				return fmt.Errorf("cant read file %s :%v", d.Name(), err)
+			}
+			hasher := sha1.New()
+			_, err = io.Copy(hasher, fileInfo)
+			if err != nil {
+				return err
+			}
+			hash := hex.EncodeToString(hasher.Sum(nil))
+			diskState[relPath] = hash
 
-	_, err = file.WriteString(data)
+		} else {
+			if d.Name() == ".gg" || d.Name() == ".git" {
+				return filepath.SkipDir
+			}
+		}
+		return nil
+	})
 	if err != nil {
-		return fmt.Errorf("error writing it into file :%v", err)
+		return nil, fmt.Errorf("cannot read the directory entry %v", err)
 	}
-
-	return nil
+	return diskState, nil
 }

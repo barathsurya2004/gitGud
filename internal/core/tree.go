@@ -50,6 +50,60 @@ func WriteTree(repoRoot string, index map[string]string) *Node {
 	return root
 }
 
+func ReadTree(repoRoot, location, treeHash string, headIndex *map[string]string) error {
+	_, _, content, err := ParseObject(repoRoot, treeHash)
+	if err != nil {
+		return err
+	}
+
+	for _, line := range strings.Split(content, "\n") {
+		parts := strings.Split(line, " ")
+		if len(parts) < 4 {
+			continue
+		}
+		nextPath := ""
+		if location != "" {
+			nextPath = filepath.ToSlash(filepath.Join(location, parts[3]))
+		} else {
+			nextPath = parts[3]
+		}
+		if parts[1] == "blob" {
+			(*headIndex)[nextPath] = parts[2]
+		} else {
+			err := ReadTree(repoRoot, nextPath, parts[2], headIndex)
+			if err != nil {
+				return err
+			}
+		}
+	}
+
+	return nil
+}
+
+func HeadMap(repoRoot string) (map[string]string, error) {
+	headIndex := make(map[string]string)
+
+	current, _, err := GetCurrentCommit(repoRoot)
+	if err != nil {
+		return nil, err
+	}
+
+	_, _, content, err := ParseObject(repoRoot, current)
+	if err != nil {
+		return nil, err
+	}
+
+	treeHash := ""
+	for _, line := range strings.Split(content, "\n") {
+		if strings.HasPrefix(line, "tree") {
+			treeHash = strings.TrimPrefix(line, "tree ")
+		}
+	}
+	err = ReadTree(repoRoot, "", treeHash, &headIndex)
+
+	return headIndex, err
+}
+
 func (root *Node) HashTreeAndStore(repoRoot string) (string, error) {
 	if root.IsFile {
 		return root.Hash, nil

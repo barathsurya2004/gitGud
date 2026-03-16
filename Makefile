@@ -1,7 +1,7 @@
 BINARY_NAME=gg
 
 build:
-	go build -o bin/$(BINARY_NAME) ./cmd/gg
+	go build -o bin/$(BINARY_NAME) ./cmd/gg 
 
 test:
 	go test -v ./pkg/...
