@@ -59,7 +59,7 @@ func Run(cmd []string) error {
 		if len(os.Args) < 3 {
 			return fmt.Errorf("provide a hash")
 		}
-		content, err := core.CatFile(repoRoot, os.Args[2])
+		content, err := core.CatFile(repoRoot, cmd[2])
 		if err != nil {
 			return err
 		}
@@ -69,11 +69,16 @@ func Run(cmd []string) error {
 		if err != nil {
 			return err
 		}
+
+	case "checkout":
+		err := HandleCheckout(repoRoot, cmd[2])
+		if err != nil {
+			return err
+		}
+
 	default:
 		err := fmt.Errorf("unknown Command : %s", method)
 		return err
 	}
 	return nil
 }
-
-// commenting for third commit
