@@ -9,6 +9,8 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"strconv"
+	"strings"
 )
 
 func StoreRawObject(repoRoot string, data []byte, objType string) (string, error) {
@@ -79,4 +81,27 @@ func CatFile(repoRoot string, hash string) (string, error) {
 	}
 
 	return buf.String(), nil
+}
+
+func ParseObject(repoRoot, hash string) (string, int, string, error) {
+	content, err := CatFile(repoRoot, hash)
+	if err != nil {
+		return "", 0, "", err
+	}
+	null := strings.Index(content, "\x00")
+	if null == -1 {
+		return "", 0, "", fmt.Errorf("invalid object format")
+	}
+	header := content[:null]
+	oj := strings.Split(header, " ")
+
+	actualContent := content[null+1:]
+
+	size, err := strconv.Atoi(oj[1])
+	if err != nil {
+		return "", 0, actualContent, fmt.Errorf("error parsing the object")
+	}
+	objType := oj[0]
+
+	return objType, size, actualContent, nil
 }

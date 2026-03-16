@@ -57,3 +57,23 @@ func SaveIndex(repoRoot string, index map[string]string) error {
 
 	return writer.Flush()
 }
+
+func ExpandFile(repoRoot, filePath, fileHash string) error {
+	_, _, data, err := ParseObject(repoRoot, fileHash)
+	if err != nil {
+		return err
+	}
+
+	file, err := os.Create(filePath)
+	if err != nil {
+		return fmt.Errorf("error expanding file :%v", err)
+	}
+	defer file.Close()
+
+	_, err = file.WriteString(data)
+	if err != nil {
+		return fmt.Errorf("error writing it into file :%v", err)
+	}
+
+	return nil
+}

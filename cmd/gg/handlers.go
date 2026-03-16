@@ -172,3 +172,19 @@ func HandleLog(repoRoot, current string) error {
 	}
 	return nil
 }
+
+func HandleCheckout(repoRoot, commitHash string) error {
+	_, _, commitDetes, err := core.ParseObject(repoRoot, commitHash)
+	if err != nil {
+		return err
+	}
+
+	treeHash := ""
+	for _, line := range strings.Split(commitDetes, "\n") {
+		if strings.HasPrefix(line, "tree") {
+			treeHash = strings.TrimPrefix(line, "tree ")
+		}
+	}
+
+	return core.ExpandTree(repoRoot, repoRoot, treeHash)
+}

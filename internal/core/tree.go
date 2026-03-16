@@ -3,6 +3,8 @@ package core
 import (
 	"bytes"
 	"fmt"
+	"os"
+	"path/filepath"
 	"sort"
 	"strings"
 )
@@ -81,4 +83,40 @@ func (root *Node) HashTreeAndStore(repoRoot string) (string, error) {
 	finalHash, err := StoreRawObject(repoRoot, buff.Bytes(), "tree")
 
 	return finalHash, err
+}
+
+func ExpandTree(repoRoot, location, treeHash string) error {
+	_, _, content, err := ParseObject(repoRoot, treeHash)
+	if err != nil {
+		return err
+	}
+
+	for _, line := range strings.Split(content, "\n") {
+		parts := strings.Split(line, " ")
+		if len(parts) < 4 {
+			continue
+		}
+		objType := parts[1]
+		objHash := parts[2]
+		objName := parts[3]
+		nextFileLoc := filepath.Join(location, objName)
+		if objType == "tree" {
+			err = os.MkdirAll(nextFileLoc, 0o755)
+			if err != nil {
+				return err
+			}
+			err = ExpandTree(repoRoot, nextFileLoc, objHash)
+			if err != nil {
+				return err
+			}
+		} else {
+			err = ExpandFile(repoRoot, nextFileLoc, objHash)
+			if err != nil {
+				return err
+			}
+		}
+
+	}
+
+	return nil
 }
