@@ -192,7 +192,7 @@ func HandleCheckout(repoRoot, commitHash string) error {
 		return err
 	}
 	next, err := core.LoadCommitMap(repoRoot, commitHash)
-	fmt.Println(next)
+	fmt.Println("cur:", cur, "\nnext:", next)
 	if err != nil {
 		return err
 	}

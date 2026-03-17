@@ -34,6 +34,7 @@ func GetCurrentCommit(repoRoot string) (string, string, error) {
 
 	file, err := os.ReadFile(headFile)
 	if err != nil {
+		// todo: change this
 		file = []byte("ref: refs/heads/main")
 	}
 
@@ -74,16 +75,14 @@ func SetCurrentCommit(repoRoot, commitHash, ref string) error {
 		dir := filepath.Join(repoRoot, ".gg", "refs", "heads")
 		os.MkdirAll(dir, 0o755)
 		_, err := os.Stat(filepath.Join(repoRoot, ".gg", "refs", "heads", ref))
+		refFile, err := os.Create(filepath.Join(repoRoot, ".gg", "refs", "heads", ref))
 		if err != nil {
-			refFile, err := os.Create(filepath.Join(repoRoot, ".gg", "refs", "heads", ref))
-			if err != nil {
-				return fmt.Errorf("error writing the ref objects: %v", err)
-			}
-			defer refFile.Close()
-			_, err = refFile.WriteString(commitHash)
-			if err != nil {
-				return fmt.Errorf("error writing ref file:%v", err)
-			}
+			return fmt.Errorf("error writing the ref objects: %v", err)
+		}
+		defer refFile.Close()
+		_, err = refFile.WriteString(commitHash)
+		if err != nil {
+			return fmt.Errorf("error writing ref file:%v", err)
 		}
 		_, err = file.WriteString("ref: refs/heads" + "/" + ref)
 		if err != nil {
