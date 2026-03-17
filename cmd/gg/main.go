@@ -88,6 +88,11 @@ func Run(cmd []string) error {
 		if err != nil {
 			return err
 		}
+	case "reset":
+		err := HandleReset(repoRoot)
+		if err != nil {
+			return err
+		}
 
 	default:
 		err := fmt.Errorf("unknown Command : %s", method)

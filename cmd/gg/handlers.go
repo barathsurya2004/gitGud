@@ -210,6 +210,10 @@ func HandleStatus(repoRoot string) error {
 	if err != nil {
 		return err
 	}
+	_, ref, err := core.GetCurrentCommit(repoRoot)
+	if err != nil {
+		return err
+	}
 	head, err := core.LoadHeadMap(repoRoot)
 	if err != nil {
 		return err
@@ -259,12 +263,14 @@ func HandleStatus(repoRoot string) error {
 		}
 	}
 
-	PrintStatus(filesAddedStage, filesChangedStage, filesDeletedStage, filesChangedUnStage, filesDeletedUnStage, filesUntracked)
+	PrintStatus(filesAddedStage, filesChangedStage, filesDeletedStage, filesChangedUnStage, filesDeletedUnStage, filesUntracked, ref)
 
 	return nil
 }
 
-func PrintStatus(stagedAdded, stagedChanged, stagedDeleted, unstagedChanged, unstagedDeleted, untracked []string) {
+func PrintStatus(stagedAdded, stagedChanged, stagedDeleted, unstagedChanged, unstagedDeleted, untracked []string, ref string) {
+	fmt.Printf("On %s%s%s Branch\n\n", core.ColorGreen, ref, core.ColorReset)
+
 	if len(stagedAdded) > 0 || len(stagedChanged) > 0 || len(stagedDeleted) > 0 {
 		fmt.Println("Changes to be committed:")
 		fmt.Println("  (use \"gg restore --staged <file>...\" to unstage)")
@@ -341,4 +347,7 @@ func HandleReset(repoRoot string) error {
 		return err
 	}
 	return HandleCheckout(repoRoot, current)
+}
+
+func HandleSwitch(repoRoot, branchName string) {
 }
