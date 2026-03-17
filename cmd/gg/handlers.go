@@ -289,3 +289,31 @@ func PrintStatus(stagedAdded, stagedChanged, stagedDeleted, unstagedChanged, uns
 		fmt.Println("nothing to commit, working tree clean")
 	}
 }
+
+func HandleBranch(repoRoot, branchName string) error {
+	current, _, err := core.GetCurrentCommit(repoRoot)
+	if err != nil {
+		return err
+	}
+
+	if current == "" {
+		return fmt.Errorf("no commit to branch from")
+	}
+
+	_, err = os.Stat(filepath.Join(repoRoot, ".gg", "refs", "heads", branchName))
+	if err == nil {
+		return fmt.Errorf("%s branch already exists", branchName)
+	}
+
+	file, err := os.Create(filepath.Join(repoRoot, ".gg", "refs", "heads", branchName))
+	if err != nil {
+		return err
+	}
+	defer file.Close()
+	_, err = file.WriteString(current)
+	if err != nil {
+		return fmt.Errorf("cant branch <cant create commit branch>")
+	}
+
+	return nil
+}

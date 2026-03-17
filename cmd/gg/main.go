@@ -80,6 +80,14 @@ func Run(cmd []string) error {
 		if err != nil {
 			return err
 		}
+	case "branch":
+		if len(cmd) < 3 {
+			return fmt.Errorf("provide <args for branch name>")
+		}
+		err := HandleBranch(repoRoot, cmd[2])
+		if err != nil {
+			return err
+		}
 
 	default:
 		err := fmt.Errorf("unknown Command : %s", method)
