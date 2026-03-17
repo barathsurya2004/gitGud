@@ -334,3 +334,11 @@ func HandleBranch(repoRoot, branchName string) error {
 
 	return nil
 }
+
+func HandleReset(repoRoot string) error {
+	current, _, err := core.GetCurrentCommit(repoRoot)
+	if err != nil {
+		return err
+	}
+	return HandleCheckout(repoRoot, current)
+}
