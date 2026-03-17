@@ -192,6 +192,7 @@ func HandleCheckout(repoRoot, commitHash string) error {
 		return err
 	}
 	next, err := core.LoadCommitMap(repoRoot, commitHash)
+	fmt.Println(next)
 	if err != nil {
 		return err
 	}
@@ -349,5 +350,30 @@ func HandleReset(repoRoot string) error {
 	return HandleCheckout(repoRoot, current)
 }
 
-func HandleSwitch(repoRoot, branchName string) {
+func HandleSwitch(repoRoot, branchName string) error {
+	_, ref, err := core.GetCurrentCommit(repoRoot)
+	if err != nil {
+		return err
+	}
+	if ref == branchName {
+		return fmt.Errorf("already in the branch %s", ref)
+	}
+
+	branchPath := filepath.Join(repoRoot, ".gg", "refs", "heads", branchName)
+
+	_, err = os.Stat(branchPath)
+	if err != nil {
+		return fmt.Errorf("there is no branch %s", branchName)
+	}
+	fileContent, err := os.ReadFile(branchPath)
+	if err != nil {
+		return fmt.Errorf("branch file corrupted")
+	}
+	switchingBranch := string(fileContent)
+	err = core.SetCurrentCommit(repoRoot, switchingBranch, branchName)
+	if err != nil {
+		return err
+	}
+
+	return HandleCheckout(repoRoot, switchingBranch)
 }
