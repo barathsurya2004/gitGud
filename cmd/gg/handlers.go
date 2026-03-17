@@ -78,6 +78,11 @@ func HandleRemove(repoRoot string, files []string) error {
 		}
 
 		fileRel, _ := filepath.Rel(absRoot, absFile)
+		err = os.Remove(absFile)
+		if err != nil {
+			fmt.Printf("fatal: path %s did not match any file\n", filePath)
+			continue
+		}
 		if _, ok := index[fileRel]; !ok {
 			fmt.Printf("fatal: path %s did not match any file\n", filePath)
 			continue
@@ -121,12 +126,8 @@ func HandleCommit(repoRoot, message string) error {
 	}
 
 	err = core.SetCurrentCommit(repoRoot, commitHash, ref)
-	if err != nil {
-		return err
-	}
 
 	fmt.Printf("Created commit with hash :%s\n", commitHash)
-	err = core.SaveIndex(repoRoot, make(map[string]string))
 
 	return err
 }
@@ -185,6 +186,21 @@ func HandleCheckout(repoRoot, commitHash string) error {
 			treeHash = strings.TrimPrefix(line, "tree ")
 		}
 	}
+
+	cur, err := core.LoadIndex(repoRoot)
+	if err != nil {
+		return err
+	}
+	next, err := core.LoadCommitMap(repoRoot, commitHash)
+	if err != nil {
+		return err
+	}
+
+	err = core.ClearTree(repoRoot, cur, next)
+	if err != nil {
+		return err
+	}
+	core.SaveIndex(repoRoot, next)
 
 	return core.ExpandTree(repoRoot, repoRoot, treeHash)
 }
@@ -276,14 +292,15 @@ func PrintStatus(stagedAdded, stagedChanged, stagedDeleted, unstagedChanged, uns
 		fmt.Println("")
 	}
 
-	if len(untracked) > 0 {
-		fmt.Println("Untracked files:")
-		fmt.Println("  (use \"gg add <file>...\" to include in what will be committed)")
-		for _, f := range untracked {
-			fmt.Printf("\t%s%s%s\n", core.ColorRed, f, core.ColorReset)
-		}
-		fmt.Println("")
-	}
+	// No need to print out the untracked files
+	// if len(untracked) > 0 {
+	// 	fmt.Println("Untracked files:")
+	// 	fmt.Println("  (use \"gg add <file>...\" to include in what will be committed)")
+	// 	for _, f := range untracked {
+	// 		fmt.Printf("\t%s%s%s\n", core.ColorRed, f, core.ColorReset)
+	// 	}
+	// 	fmt.Println("")
+	// }
 
 	if len(stagedAdded)+len(stagedChanged)+len(stagedDeleted)+len(unstagedChanged)+len(unstagedDeleted)+len(untracked) == 0 {
 		fmt.Println("nothing to commit, working tree clean")

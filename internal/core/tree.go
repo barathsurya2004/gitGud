@@ -83,18 +83,13 @@ func ReadTree(repoRoot, location, treeHash string, headIndex *map[string]string)
 	return nil
 }
 
-func LoadHeadMap(repoRoot string) (map[string]string, error) {
+func LoadCommitMap(repoRoot, commitHash string) (map[string]string, error) {
 	headIndex := make(map[string]string)
 
-	current, _, err := GetCurrentCommit(repoRoot)
-	if err != nil {
-		return nil, err
-	}
-
-	if current == "" {
+	if commitHash == "" {
 		return headIndex, nil
 	}
-	_, _, content, err := ParseObject(repoRoot, current)
+	_, _, content, err := ParseObject(repoRoot, commitHash)
 	if err != nil {
 		return nil, err
 	}
@@ -108,6 +103,20 @@ func LoadHeadMap(repoRoot string) (map[string]string, error) {
 	err = ReadTree(repoRoot, "", treeHash, &headIndex)
 
 	return headIndex, err
+}
+
+func LoadHeadMap(repoRoot string) (map[string]string, error) {
+	headIndex := make(map[string]string)
+	current, _, err := GetCurrentCommit(repoRoot)
+	if err != nil {
+		return nil, err
+	}
+
+	if current == "" {
+		return headIndex, nil
+	}
+
+	return LoadCommitMap(repoRoot, current)
 }
 
 func (root *Node) HashTreeAndStore(repoRoot string) (string, error) {
@@ -178,5 +187,18 @@ func ExpandTree(repoRoot, location, treeHash string) error {
 
 	}
 
+	return nil
+}
+
+func ClearTree(repoRoot string, prev, curr map[string]string) error {
+	for file := range prev {
+		if _, ok := curr[file]; !ok {
+			fmt.Printf("removing %s\n", file)
+			err := os.Remove(filepath.Join(repoRoot, file))
+			if err != nil {
+				return err
+			}
+		}
+	}
 	return nil
 }
