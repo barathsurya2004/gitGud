@@ -76,11 +76,10 @@ func Run(cmd []string) error {
 			return err
 		}
 	case "status":
-		test, err := core.HeadMap(repoRoot)
+		err := HandleStatus(repoRoot)
 		if err != nil {
 			return err
 		}
-		fmt.Println(test)
 
 	default:
 		err := fmt.Errorf("unknown Command : %s", method)

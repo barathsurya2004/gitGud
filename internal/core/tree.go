@@ -51,6 +51,9 @@ func WriteTree(repoRoot string, index map[string]string) *Node {
 }
 
 func ReadTree(repoRoot, location, treeHash string, headIndex *map[string]string) error {
+	if treeHash == "" {
+		return nil
+	}
 	_, _, content, err := ParseObject(repoRoot, treeHash)
 	if err != nil {
 		return err
@@ -80,7 +83,7 @@ func ReadTree(repoRoot, location, treeHash string, headIndex *map[string]string)
 	return nil
 }
 
-func HeadMap(repoRoot string) (map[string]string, error) {
+func LoadHeadMap(repoRoot string) (map[string]string, error) {
 	headIndex := make(map[string]string)
 
 	current, _, err := GetCurrentCommit(repoRoot)
@@ -88,6 +91,9 @@ func HeadMap(repoRoot string) (map[string]string, error) {
 		return nil, err
 	}
 
+	if current == "" {
+		return headIndex, nil
+	}
 	_, _, content, err := ParseObject(repoRoot, current)
 	if err != nil {
 		return nil, err

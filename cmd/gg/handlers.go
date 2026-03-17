@@ -188,3 +188,104 @@ func HandleCheckout(repoRoot, commitHash string) error {
 
 	return core.ExpandTree(repoRoot, repoRoot, treeHash)
 }
+
+func HandleStatus(repoRoot string) error {
+	index, err := core.LoadIndex(repoRoot)
+	if err != nil {
+		return err
+	}
+	head, err := core.LoadHeadMap(repoRoot)
+	if err != nil {
+		return err
+	}
+	dir, err := core.LoadDirMap(repoRoot)
+	if err != nil {
+		return err
+	}
+	filesAddedStage := make([]string, 0)
+	filesChangedStage := make([]string, 0)
+	filesDeletedStage := make([]string, 0)
+
+	filesChangedUnStage := make([]string, 0)
+	filesDeletedUnStage := make([]string, 0)
+	filesUntracked := make([]string, 0)
+	// changes to committed (index vs HEAD)
+	for file := range index {
+		if _, ok := head[file]; !ok {
+			filesAddedStage = append(filesAddedStage, file)
+		} else {
+			if head[file] != index[file] {
+				filesChangedStage = append(filesChangedStage, file)
+			}
+		}
+	}
+
+	for file := range head {
+		if _, ok := index[file]; !ok {
+			filesDeletedStage = append(filesDeletedStage, file)
+		}
+	}
+
+	// changes not staged (index vs dir)
+	for file := range index {
+		if _, ok := dir[file]; !ok {
+			filesDeletedUnStage = append(filesDeletedUnStage, file)
+		} else {
+			if dir[file] != index[file] {
+				filesChangedUnStage = append(filesChangedUnStage, file)
+			}
+		}
+	}
+	// untracked files (dir vs index)
+	for file := range dir {
+		if _, ok := index[file]; !ok {
+			filesUntracked = append(filesUntracked, file)
+		}
+	}
+
+	PrintStatus(filesAddedStage, filesChangedStage, filesDeletedStage, filesChangedUnStage, filesDeletedUnStage, filesUntracked)
+
+	return nil
+}
+
+func PrintStatus(stagedAdded, stagedChanged, stagedDeleted, unstagedChanged, unstagedDeleted, untracked []string) {
+	if len(stagedAdded) > 0 || len(stagedChanged) > 0 || len(stagedDeleted) > 0 {
+		fmt.Println("Changes to be committed:")
+		fmt.Println("  (use \"gg restore --staged <file>...\" to unstage)")
+		for _, f := range stagedAdded {
+			fmt.Printf("\t%snew file:   %s%s\n", core.ColorGreen, f, core.ColorReset)
+		}
+		for _, f := range stagedChanged {
+			fmt.Printf("\t%smodified:   %s%s\n", core.ColorGreen, f, core.ColorReset)
+		}
+		for _, f := range stagedDeleted {
+			fmt.Printf("\t%sdeleted:    %s%s\n", core.ColorGreen, f, core.ColorReset)
+		}
+		fmt.Println("")
+	}
+
+	if len(unstagedChanged) > 0 || len(unstagedDeleted) > 0 {
+		fmt.Println("Changes not staged for commit:")
+		fmt.Println("  (use \"gg add <file>...\" to update what will be committed)")
+		for _, f := range unstagedChanged {
+			fmt.Printf("\t%smodified:   %s%s\n", core.ColorRed, f, core.ColorReset)
+		}
+		for _, f := range unstagedDeleted {
+			fmt.Printf("\t%sdeleted:    %s%s\n", core.ColorRed, f, core.ColorReset)
+		}
+		fmt.Println("")
+	}
+
+	if len(untracked) > 0 {
+		fmt.Println("Untracked files:")
+		fmt.Println("  (use \"gg add <file>...\" to include in what will be committed)")
+		for _, f := range untracked {
+			fmt.Printf("\t%s%s%s\n", core.ColorRed, f, core.ColorReset)
+		}
+		fmt.Println("")
+	}
+
+	if len(stagedAdded)+len(stagedChanged)+len(stagedDeleted)+len(unstagedChanged)+len(unstagedDeleted)+len(untracked) == 0 {
+		fmt.Println("nothing to commit, working tree clean")
+	}
+}

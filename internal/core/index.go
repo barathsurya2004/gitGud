@@ -62,7 +62,7 @@ func SaveIndex(repoRoot string, index map[string]string) error {
 	return writer.Flush()
 }
 
-func DirMap(repoRoot string) (map[string]string, error) {
+func LoadDirMap(repoRoot string) (map[string]string, error) {
 	diskState := make(map[string]string)
 
 	err := filepath.WalkDir(repoRoot, func(path string, d fs.DirEntry, err error) error {
