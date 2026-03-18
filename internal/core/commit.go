@@ -74,7 +74,10 @@ func SetCurrentCommit(repoRoot, commitHash, ref string) error {
 	} else {
 		dir := filepath.Join(repoRoot, ".gg", "refs", "heads")
 		os.MkdirAll(dir, 0o755)
-		_, err := os.Stat(filepath.Join(repoRoot, ".gg", "refs", "heads", ref))
+		// _, err := os.Stat(filepath.Join(repoRoot, ".gg", "refs", "heads", ref))
+		// if err != nil {
+		// 	return fmt.Errorf("error writing the ref objects: %v", err)
+		// }
 		refFile, err := os.Create(filepath.Join(repoRoot, ".gg", "refs", "heads", ref))
 		if err != nil {
 			return fmt.Errorf("error writing the ref objects: %v", err)

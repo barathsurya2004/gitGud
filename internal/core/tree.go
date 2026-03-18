@@ -202,3 +202,17 @@ func ClearTree(repoRoot string, prev, curr map[string]string) error {
 	}
 	return nil
 }
+
+func CheckUnstagedChanges(dir, index map[string]string) []string {
+	changes := make([]string, 0)
+
+	for file := range index {
+		if _, ok := dir[file]; ok {
+			if dir[file] != index[file] {
+				changes = append(changes, file)
+			}
+		}
+	}
+
+	return changes
+}

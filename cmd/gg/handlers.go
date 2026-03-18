@@ -192,7 +192,6 @@ func HandleCheckout(repoRoot, commitHash string) error {
 		return err
 	}
 	next, err := core.LoadCommitMap(repoRoot, commitHash)
-	fmt.Println("cur:", cur, "\nnext:", next)
 	if err != nil {
 		return err
 	}
@@ -201,7 +200,10 @@ func HandleCheckout(repoRoot, commitHash string) error {
 	if err != nil {
 		return err
 	}
-	core.SaveIndex(repoRoot, next)
+	err = core.SaveIndex(repoRoot, next)
+	if err != nil {
+		return err
+	}
 
 	return core.ExpandTree(repoRoot, repoRoot, treeHash)
 }
@@ -369,6 +371,26 @@ func HandleSwitch(repoRoot, branchName string) error {
 	if err != nil {
 		return fmt.Errorf("branch file corrupted")
 	}
+
+	cur, err := core.LoadIndex(repoRoot)
+	if err != nil {
+		return err
+	}
+
+	dir, err := core.LoadDirMap(repoRoot)
+	if err != nil {
+		return err
+	}
+
+	changes := core.CheckUnstagedChanges(dir, cur)
+	if len(changes) > 0 {
+		fmt.Println("There are unstaged changes in your files")
+		for _, file := range changes {
+			fmt.Printf("\t\t%s%s%s\n", core.ColorRed, file, core.ColorReset)
+		}
+		return nil
+	}
+
 	switchingBranch := string(fileContent)
 	err = core.SetCurrentCommit(repoRoot, switchingBranch, branchName)
 	if err != nil {
