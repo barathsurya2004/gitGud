@@ -399,3 +399,58 @@ func HandleSwitch(repoRoot, branchName string) error {
 
 	return HandleCheckout(repoRoot, switchingBranch)
 }
+
+func HandleDiff(repoRoot string) error {
+	dir, err := core.LoadDirMap(repoRoot)
+	if err != nil {
+		return err
+	}
+
+	index, err := core.LoadIndex(repoRoot)
+	if err != nil {
+		return err
+	}
+
+	filesChanged := make([]string, 0)
+
+	for file := range index {
+		if _, ok := dir[file]; !ok {
+			filesChanged = append(filesChanged, file)
+		} else {
+			if dir[file] != index[file] {
+				filesChanged = append(filesChanged, file)
+			}
+		}
+	}
+
+	for _, filePath := range filesChanged {
+
+		newFile, err := os.ReadFile(filepath.Join(repoRoot, filePath))
+		if err != nil {
+			newFile = []byte("")
+		}
+		_, _, oldContent, err := core.ParseObject(repoRoot, index[filePath])
+		if err != nil {
+			oldContent = ""
+		}
+
+		deleted, added := HelperDiff(oldContent, string(newFile))
+		fmt.Printf("%s\n", filePath)
+		for _, line := range deleted {
+			fmt.Printf("\t\t%s- %s%s\n", core.ColorRed, line, core.ColorReset)
+		}
+		for _, line := range added {
+			fmt.Printf("\t\t%s+ %s%s\n", core.ColorGreen, line, core.ColorReset)
+		}
+
+	}
+
+	return nil
+}
+
+func HelperDiff(oldContent, newContent string) ([]string, []string) {
+	old := strings.Split(oldContent, "\n")
+	new1 := strings.Split(newContent, "\n")
+
+	return core.GetLineChanges(new1, old)
+}

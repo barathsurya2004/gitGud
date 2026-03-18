@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 )
@@ -215,4 +216,36 @@ func CheckUnstagedChanges(dir, index map[string]string) []string {
 	}
 
 	return changes
+}
+
+func GetLineChanges(new, old []string) ([]string, []string) {
+	deleted := make([]string, 0)
+	added := make([]string, 0)
+
+	i, j := 0, 0
+	m, n := len(new), len(old)
+	for i < m && j < n {
+		if new[i] == old[j] {
+			i++
+			j++
+		} else {
+			if slices.Contains(new, old[j]) {
+				added = append(added, new[i])
+				i++
+			} else {
+				deleted = append(deleted, old[j])
+				j++
+			}
+		}
+	}
+	for i < m {
+		added = append(added, new[i])
+		i++
+	}
+	for j < n {
+		deleted = append(deleted, old[j])
+		j++
+	}
+
+	return deleted, added
 }

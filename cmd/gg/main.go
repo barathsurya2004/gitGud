@@ -102,6 +102,9 @@ func Run(cmd []string) error {
 			return err
 		}
 
+	case "diff":
+		HandleDiff(repoRoot)
+
 	default:
 		err := fmt.Errorf("unknown Command : %s", method)
 		return err
